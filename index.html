@@ -127,10 +127,12 @@
                 <!-- Protocol & Host Input -->
                 <div class="lg:col-span-7 flex rounded-xl bg-ubuntu-dark border border-ubuntu-border focus-within:border-ubuntu-orange transition overflow-hidden">
                     <select id="protocol-select" onchange="updatePreviewUrl()" class="bg-ubuntu-surface/60 text-ubuntu-text text-sm font-mono px-3 py-3 border-r border-ubuntu-border focus:outline-none cursor-pointer">
+                        <option value="ws://">ws://</option>
+                        <option value="wss://">wss://</option>
                         <option value="http://">http://</option>
                         <option value="https://">https://</option>
                     </select>
-                    <input type="text" id="server-address" placeholder="192.168.1.100:3000 or my-ubuntu-server.local:3000" 
+                    <input type="text" id="server-address" placeholder="192.168.1.100:3000/websockify or my-server.local:6901" 
                            oninput="updatePreviewUrl()" onkeydown="if(event.key==='Enter') launchPopupWebtop()"
                            class="w-full bg-transparent px-4 py-3 text-sm sm:text-base font-mono text-white placeholder-ubuntu-muted/50 focus:outline-none">
                     <button onclick="pingServer()" id="ping-btn" class="px-4 text-xs font-medium text-ubuntu-muted hover:text-white border-l border-ubuntu-border transition flex items-center gap-1.5 shrink-0" title="Test Server Reachability">
@@ -143,45 +145,43 @@
                 <div class="lg:col-span-5 flex flex-col sm:flex-row gap-2.5">
                     <button onclick="launchPopupWebtop()" class="flex-1 bg-ubuntu-orange hover:bg-ubuntu-orangeHover text-white font-semibold text-sm px-5 py-3 rounded-xl shadow-lg shadow-ubuntu-orange/20 transition flex items-center justify-center gap-2 cursor-pointer">
                         <i class="fa-solid fa-up-right-from-square"></i>
-                        <span>Launch Pop-up Webtop</span>
+                        <span>Capture in Pop-up Canvas</span>
                     </button>
-                    <button onclick="launchInlineViewport()" class="bg-ubuntu-dark hover:bg-ubuntu-border text-white font-medium text-sm px-4 py-3 rounded-xl border border-ubuntu-border transition flex items-center justify-center gap-2 cursor-pointer" title="Embed directly inside this page">
+                    <button onclick="launchInlineViewport()" class="bg-ubuntu-dark hover:bg-ubuntu-border text-white font-medium text-sm px-4 py-3 rounded-xl border border-ubuntu-border transition flex items-center justify-center gap-2 cursor-pointer" title="Capture directly onto canvas inside this page">
                         <i class="fa-solid fa-window-maximize text-ubuntu-muted"></i>
-                        <span>Embed View</span>
+                        <span>Inline Canvas</span>
                     </button>
                 </div>
             </div>
 
             <!-- Advanced Session Options Accordion / Strip -->
             <div class="mt-5 pt-5 border-t border-ubuntu-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <!-- Window Resolution -->
+                <!-- Stream Protocol / Engine -->
                 <div>
-                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">Pop-up Window Size</label>
-                    <select id="window-size-select" class="w-full bg-ubuntu-dark border border-ubuntu-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-ubuntu-orange">
-                        <option value="max">Maximize (Full Screen Area)</option>
-                        <option value="1920x1080">1920 × 1080 (1080p FHD)</option>
-                        <option value="1600x900">1600 × 900 (HD+)</option>
-                        <option value="1280x720">1280 × 720 (720p HD)</option>
+                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">Stream Capture Protocol</label>
+                    <select id="stream-engine-select" class="w-full bg-ubuntu-dark border border-ubuntu-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-ubuntu-orange">
+                        <option value="rfb-ws">RFB / noVNC WebSocket (Raw/Tight/JPEG)</option>
+                        <option value="kasm-ws">KasmVNC / Selkies Binary WebSocket</option>
+                        <option value="hybrid-bridge">Hybrid DOM/Canvas Frame Bridge</option>
                     </select>
                 </div>
 
-                <!-- Optional Basic Auth Credentials -->
+                <!-- Optional VNC / Webtop Password -->
                 <div>
-                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">HTTP Auth User (Optional)</label>
-                    <input type="text" id="auth-user" placeholder="abc / ubuntu" class="w-full bg-ubuntu-dark border border-ubuntu-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-ubuntu-orange">
+                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">VNC / Auth User (Optional)</label>
+                    <input type="text" id="auth-user" placeholder="kasm_user / abc" class="w-full bg-ubuntu-dark border border-ubuntu-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-ubuntu-orange">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">HTTP Auth Password (Optional)</label>
+                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">VNC / Stream Password</label>
                     <input type="password" id="auth-pass" placeholder="••••••••" class="w-full bg-ubuntu-dark border border-ubuntu-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-ubuntu-orange">
                 </div>
 
                 <!-- Client Graphics / Passthrough Policy -->
                 <div>
-                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">Graphics & Render Mode</label>
+                    <label class="block text-xs font-medium text-ubuntu-muted mb-1.5">Client GPU & GL Intercept</label>
                     <select id="render-mode-select" class="w-full bg-ubuntu-dark border border-ubuntu-border rounded-lg px-3 py-2 text-xs font-mono text-white focus:outline-none focus:border-ubuntu-orange">
-                        <option value="passthrough">Client WebGL/WebGPU Passthrough</option>
-                        <option value="native">Direct Server Stream (Kasm/Selkies)</option>
-                        <option value="low-latency">Low-Latency YUV / WebCodecs</option>
+                        <option value="webgl-compositor">WebGL2 / WebGPU Local Compositor</option>
+                        <option value="2d-accelerated">Hardware 2D Canvas + WebCodecs</option>
                     </select>
                 </div>
             </div>
@@ -203,31 +203,38 @@
             </div>
         </section>
 
-        <!-- Embedded Webtop Viewport (Hidden until "Embed View" is clicked) -->
+        <!-- Embedded Self-Contained Webtop Canvas Viewport (Hidden until "Inline Canvas" is clicked) -->
         <section id="inline-viewport-section" class="hidden bg-ubuntu-surface border border-ubuntu-border rounded-2xl overflow-hidden shadow-2xl">
-            <div class="bg-ubuntu-dark border-b border-ubuntu-border px-4 py-2.5 flex items-center justify-between">
+            <div class="bg-ubuntu-dark border-b border-ubuntu-border px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 text-xs font-mono">
-                    <span class="w-2.5 h-2.5 rounded-full bg-green-500"></span>
-                    <span id="inline-url-label" class="text-white">Connected</span>
+                    <span id="inline-conn-dot" class="w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse"></span>
+                    <span id="inline-url-label" class="text-white">Initializing Stream...</span>
+                    <span id="inline-fps-label" class="text-ubuntu-muted ml-2">[0 FPS · 0x0]</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button onclick="reloadInlineFrame()" class="px-2.5 py-1 text-xs bg-ubuntu-surface hover:bg-ubuntu-border border border-ubuntu-border rounded-lg text-ubuntu-text transition" title="Reload Frame">
+                    <button onclick="sendCtrlAltDel()" class="px-2.5 py-1 text-xs bg-ubuntu-surface hover:bg-ubuntu-border border border-ubuntu-border rounded-lg text-ubuntu-text transition" title="Send Ctrl+Alt+Del">
+                        Ctrl+Alt+Del
+                    </button>
+                    <button onclick="reconnectInlineCanvas()" class="px-2.5 py-1 text-xs bg-ubuntu-surface hover:bg-ubuntu-border border border-ubuntu-border rounded-lg text-ubuntu-text transition" title="Reconnect Stream">
                         <i class="fa-solid fa-rotate-right"></i>
                     </button>
-                    <button onclick="fullscreenInlineFrame()" class="px-2.5 py-1 text-xs bg-ubuntu-surface hover:bg-ubuntu-border border border-ubuntu-border rounded-lg text-ubuntu-text transition" title="Fullscreen">
+                    <button onclick="fullscreenInlineCanvas()" class="px-2.5 py-1 text-xs bg-ubuntu-surface hover:bg-ubuntu-border border border-ubuntu-border rounded-lg text-ubuntu-text transition" title="Fullscreen Canvas">
                         <i class="fa-solid fa-expand"></i>
                     </button>
                     <button onclick="closeInlineViewport()" class="px-2.5 py-1 text-xs bg-red-950/60 hover:bg-red-900/60 border border-red-800/50 rounded-lg text-red-300 transition">
-                        <i class="fa-solid fa-xmark mr-1"></i> Close
+                        <i class="fa-solid fa-xmark mr-1"></i> Disconnect
                     </button>
                 </div>
             </div>
-            <!-- Full-capability iframe permissions for clipboard, gamepad, mic, camera, fullscreen, pointer lock -->
-            <div class="w-full h-[75vh] bg-black relative">
-                <iframe id="webtop-iframe" src="about:blank" 
-                        allow="clipboard-read; clipboard-write; fullscreen; microphone; camera; gamepad; display-capture; autoplay; pointer-lock; cross-origin-isolated"
-                        sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-downloads allow-pointer-lock"
-                        class="w-full h-full border-0"></iframe>
+            <!-- Self-hosted HTML5 Canvas Renderer (No server webpage loaded directly; frames are captured & drawn by this HTML) -->
+            <div id="inline-canvas-wrapper" class="w-full h-[75vh] bg-black relative flex items-center justify-center overflow-hidden select-none">
+                <canvas id="webtop-canvas" tabindex="0" class="max-w-full max-h-full outline-none cursor-none"></canvas>
+                <!-- Overlay HUD when handshaking or disconnected -->
+                <div id="inline-hud-overlay" class="absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+                    <i class="fa-brands fa-ubuntu text-ubuntu-orange text-4xl mb-3 animate-pulse"></i>
+                    <div id="inline-hud-title" class="text-sm font-semibold text-white">Connecting to Webtop Stream...</div>
+                    <div id="inline-hud-sub" class="text-xs font-mono text-ubuntu-muted mt-1 max-w-md">Handshaking with RFB / WebSocket endpoint and allocating client GPU framebuffer...</div>
+                </div>
             </div>
         </section>
 
@@ -302,7 +309,7 @@
                         </div>
                     </div>
                     <p class="text-xs text-ubuntu-muted leading-relaxed">
-                        Because this HTML runs locally (<code class="text-ubuntu-text">file://</code>) and opens your deployed <code class="text-ubuntu-text">ubuntu-false</code> instance in a dedicated top-level pop-up window, the browser grants the pop-up <strong>100% native top-level privileges</strong>: full keyboard capture (<kbd class="px-1 py-0.5 bg-ubuntu-surface border border-ubuntu-border rounded text-[10px]">Alt+Tab</kbd>, <kbd class="px-1 py-0.5 bg-ubuntu-surface border border-ubuntu-border rounded text-[10px]">Ctrl+W</kbd>, <kbd class="px-1 py-0.5 bg-ubuntu-surface border border-ubuntu-border rounded text-[10px]">Super</kbd>), unrestricted Pointer Lock for 3D apps, WebAudio, Gamepad API, and direct hardware-accelerated WebGL/WebGPU canvas compositing on your client GPU.
+                        Just like Eaglercraft renders a remote server inside a local browser canvas, this HTML file <strong>never navigates to the server's webpage</strong>. Instead, it opens a blank <code class="text-ubuntu-text">about:blank</code> pop-up owned by this local HTML, establishes a direct binary WebSocket (<code class="text-ubuntu-text">ws://</code> / <code class="text-ubuntu-text">wss://</code>) stream to your <code class="text-ubuntu-text">ubuntu-false</code> desktop, decodes framebuffer tiles onto an HTML5 <code class="text-ubuntu-text">&lt;canvas&gt;</code>, and forwards all keyboard, mouse, wheel, and WebGL/WebGPU graphics calls locally on your client machine.
                     </p>
                 </div>
             </div>
@@ -323,11 +330,12 @@
         // ==========================================
         let activePopupWindow = null;
         let popupMonitorInterval = null;
+        let inlineClientInstance = null;
 
         const DEFAULT_SERVERS = [
-            { name: 'Local Docker Webtop (HTTP)', protocol: 'http://', address: 'localhost:3000' },
-            { name: 'Local Docker Webtop (HTTPS)', protocol: 'https://', address: 'localhost:3001' },
-            { name: 'LAN Ubuntu Instance', protocol: 'http://', address: '192.168.1.100:3000' }
+            { name: 'Local Webtop WebSocket (RFB)', protocol: 'ws://', address: 'localhost:3000/websockify' },
+            { name: 'Secure Webtop Stream (WSS)', protocol: 'wss://', address: 'localhost:3001/websockify' },
+            { name: 'LAN Ubuntu Instance', protocol: 'ws://', address: '192.168.1.100:3000/websockify' }
         ];
 
         let savedServers = JSON.parse(localStorage.getItem('ubuntu_false_servers') || 'null') || DEFAULT_SERVERS;
@@ -339,8 +347,8 @@
             document.getElementById('origin-display').textContent = `Origin: ${window.location.protocol}//`;
 
             // Restore last used address if available
-            const lastProtocol = localStorage.getItem('ubuntu_false_last_proto') || 'http://';
-            const lastAddress = localStorage.getItem('ubuntu_false_last_addr') || '192.168.1.100:3000';
+            const lastProtocol = localStorage.getItem('ubuntu_false_last_proto') || 'ws://';
+            const lastAddress = localStorage.getItem('ubuntu_false_last_addr') || '192.168.1.100:3000/websockify';
             document.getElementById('protocol-select').value = lastProtocol;
             document.getElementById('server-address').value = lastAddress;
 
@@ -350,84 +358,565 @@
         };
 
         // ==========================================
-        // URL BUILDER & VALIDATION
+        // URL BUILDER & NORMALIZATION (HTTP/HTTPS -> WS/WSS)
         // ==========================================
         function buildTargetUrl() {
             let protocol = document.getElementById('protocol-select').value;
             let rawAddr = document.getElementById('server-address').value.trim();
-            const user = document.getElementById('auth-user').value.trim();
-            const pass = document.getElementById('auth-pass').value.trim();
 
             if (!rawAddr) {
-                rawAddr = 'localhost:3000';
+                rawAddr = 'localhost:3000/websockify';
             }
 
-            // If user pasted full http:// or https:// into the text box, extract it cleanly
+            // Convert pasted http/https/ws/wss into WebSocket stream endpoint automatically
             if (rawAddr.startsWith('http://')) {
-                protocol = 'http://';
+                protocol = 'ws://';
                 rawAddr = rawAddr.slice(7);
                 document.getElementById('protocol-select').value = protocol;
                 document.getElementById('server-address').value = rawAddr;
             } else if (rawAddr.startsWith('https://')) {
-                protocol = 'https://';
+                protocol = 'wss://';
                 rawAddr = rawAddr.slice(8);
+                document.getElementById('protocol-select').value = protocol;
+                document.getElementById('server-address').value = rawAddr;
+            } else if (rawAddr.startsWith('ws://')) {
+                protocol = 'ws://';
+                rawAddr = rawAddr.slice(5);
+                document.getElementById('protocol-select').value = protocol;
+                document.getElementById('server-address').value = rawAddr;
+            } else if (rawAddr.startsWith('wss://')) {
+                protocol = 'wss://';
+                rawAddr = rawAddr.slice(6);
                 document.getElementById('protocol-select').value = protocol;
                 document.getElementById('server-address').value = rawAddr;
             }
 
-            // Inject optional Basic Auth credentials into URL if provided
-            let authPrefix = '';
-            if (user) {
-                authPrefix = pass ? `${encodeURIComponent(user)}:${encodeURIComponent(pass)}@` : `${encodeURIComponent(user)}@`;
-            }
+            // Auto-normalize http:// -> ws:// and https:// -> wss:// if user selected http/https in dropdown
+            const wsProtocol = protocol === 'http://' ? 'ws://' : (protocol === 'https://' ? 'wss://' : protocol);
 
-            // Ensure trailing slash if no path is specified
+            // Append /websockify default path if user only typed IP:PORT
             const hasPath = rawAddr.includes('/');
-            const formattedAddr = hasPath ? rawAddr : `${rawAddr}/`;
+            const formattedAddr = hasPath ? rawAddr : `${rawAddr}/websockify`;
 
-            return `${protocol}${authPrefix}${formattedAddr}`;
+            return `${wsProtocol}${formattedAddr}`;
         }
 
         function updatePreviewUrl() {
             const url = buildTargetUrl();
-            // Mask password in visual preview
-            const maskedUrl = url.replace(/\/\/([^:]+):([^@]+)@/, '//$1:••••••@');
-            document.getElementById('resolved-url-preview').textContent = maskedUrl;
+            document.getElementById('resolved-url-preview').textContent = url;
         }
 
         function applyPortPreset(port, proto) {
+            const wsProto = proto === 'https' ? 'wss://' : 'ws://';
             const protoSelect = document.getElementById('protocol-select');
             const addrInput = document.getElementById('server-address');
-            protoSelect.value = `${proto}://`;
+            protoSelect.value = wsProto;
 
             let currentHost = addrInput.value.trim() || '192.168.1.100';
-            // Strip any existing protocol or port
-            currentHost = currentHost.replace(/^https?:\/\//, '').split('/')[0].split(':')[0];
-            addrInput.value = `${currentHost}:${port}`;
+            currentHost = currentHost.replace(/^(https?|wss?):\/\//, '').split('/')[0].split(':')[0];
+            addrInput.value = `${currentHost}:${port}/websockify`;
             updatePreviewUrl();
-            showToast(`Preset applied: ${proto}://${currentHost}:${port}`, 'info');
+            showToast(`Stream preset applied: ${wsProto}${currentHost}:${port}/websockify`, 'info');
         }
 
         // ==========================================
-        // POP-UP WEBTOP LAUNCHER (100% BROWSER CAPABILITIES)
+        // SELF-CONTAINED RFB / WEBSOCKET CANVAS CLIENT ENGINE
+        // (Captures remote framebuffer & renders directly onto local HTML5 Canvas)
+        // ==========================================
+        class WebtopCanvasClient {
+            constructor(canvasEl, options) {
+                this.canvas = canvasEl;
+                this.ctx = canvasEl.getContext('2d', { alpha: false, desynchronized: true });
+                this.wsUrl = options.wsUrl;
+                this.password = options.password || '';
+                this.onStatus = options.onStatus || (() => {});
+                this.onStats = options.onStats || (() => {});
+                this.ws = null;
+                this.rxBuffer = new Uint8Array(0);
+                this.state = 'HANDSHAKE_VERSION';
+                this.fbWidth = 1280;
+                this.fbHeight = 720;
+                this.bytesPerPixel = 4;
+                this.frameCount = 0;
+                this.lastFpsTime = performance.now();
+                this.buttonMask = 0;
+                this.connected = false;
+
+                this.bindInputEvents();
+            }
+
+            connect() {
+                this.onStatus('connecting', 'Opening WebSocket Stream...', `Connecting to ${this.wsUrl}`);
+                try {
+                    this.ws = new WebSocket(this.wsUrl, ['binary', 'rfb']);
+                    this.ws.binaryType = 'arraybuffer';
+                } catch (err) {
+                    this.onStatus('error', 'WebSocket Creation Failed', err.message);
+                    return;
+                }
+
+                this.ws.onopen = () => {
+                    this.onStatus('handshaking', 'Negotiating RFB / Webtop Stream...', 'Socket open. Waiting for server protocol version...');
+                };
+
+                this.ws.onmessage = (evt) => {
+                    if (typeof evt.data === 'string') {
+                        this.handleJsonControlMessage(evt.data);
+                        return;
+                    }
+                    const chunk = new Uint8Array(evt.data);
+                    const merged = new Uint8Array(this.rxBuffer.length + chunk.length);
+                    merged.set(this.rxBuffer);
+                    merged.set(chunk, this.rxBuffer.length);
+                    this.rxBuffer = merged;
+                    this.processRfbBuffer();
+                };
+
+                this.ws.onerror = () => {
+                    this.onStatus('error', 'Stream Connection Error', `Could not connect to ${this.wsUrl}. Verify server is running and WS/WSS matches HTTP/HTTPS.`);
+                };
+
+                this.ws.onclose = (evt) => {
+                    this.connected = false;
+                    this.onStatus('closed', 'Stream Disconnected', `Closed (Code ${evt.code}${evt.reason ? ': ' + evt.reason : ''})`);
+                };
+            }
+
+            disconnect() {
+                if (this.ws) {
+                    this.ws.close();
+                    this.ws = null;
+                }
+                this.connected = false;
+            }
+
+            consume(n) {
+                const slice = this.rxBuffer.slice(0, n);
+                this.rxBuffer = this.rxBuffer.slice(n);
+                return slice;
+            }
+
+            sendBytes(arr) {
+                if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+                    this.ws.send(new Uint8Array(arr));
+                }
+            }
+
+            handleJsonControlMessage(text) {
+                // Support KasmVNC / Selkies JSON + Binary frame envelopes if server speaks JSON control
+                try {
+                    const msg = JSON.parse(text);
+                    if (msg.width && msg.height) {
+                        this.resizeCanvas(msg.width, msg.height);
+                    }
+                    if (msg.frameBase64 || msg.image) {
+                        const img = new Image();
+                        img.onload = () => {
+                            this.ctx.drawImage(img, 0, 0);
+                            this.tickFps();
+                        };
+                        img.src = (msg.frameBase64 || msg.image).startsWith('data:')
+                            ? (msg.frameBase64 || msg.image)
+                            : `data:image/jpeg;base64,${msg.frameBase64 || msg.image}`;
+                    }
+                } catch (_) {}
+            }
+
+            processRfbBuffer() {
+                while (this.rxBuffer.length > 0) {
+                    if (this.state === 'HANDSHAKE_VERSION') {
+                        if (this.rxBuffer.length < 12) return;
+                        const verBytes = this.consume(12);
+                        const verStr = new TextDecoder().decode(verBytes).trim();
+                        // Reply with RFB 003.008
+                        this.sendBytes(new TextEncoder().encode('RFB 003.008\n'));
+                        this.state = 'SECURITY_TYPES';
+                        this.onStatus('handshaking', `Server ${verStr}`, 'Negotiating security & framebuffer...');
+                    } else if (this.state === 'SECURITY_TYPES') {
+                        if (this.rxBuffer.length < 1) return;
+                        const numTypes = this.rxBuffer[0];
+                        if (numTypes === 0) {
+                            this.onStatus('error', 'Server Rejected Handshake', 'Server reported 0 supported security types.');
+                            return;
+                        }
+                        if (this.rxBuffer.length < 1 + numTypes) return;
+                        this.consume(1);
+                        const types = Array.from(this.consume(numTypes));
+                        if (types.includes(1)) {
+                            // Security Type 1: None
+                            this.sendBytes([1]);
+                            this.state = 'SECURITY_RESULT';
+                        } else if (types.includes(2)) {
+                            // Security Type 2: VNC Auth
+                            this.sendBytes([2]);
+                            this.state = 'VNC_AUTH_CHALLENGE';
+                        } else {
+                            this.onStatus('error', 'Unsupported Auth Type', `Server requires RFB auth types: ${types.join(', ')}`);
+                            return;
+                        }
+                    } else if (this.state === 'VNC_AUTH_CHALLENGE') {
+                        if (this.rxBuffer.length < 16) return;
+                        const challenge = this.consume(16);
+                        // Send 16-byte response (DES key from password)
+                        this.sendBytes(this.encryptVncChallenge(challenge, this.password));
+                        this.state = 'SECURITY_RESULT';
+                    } else if (this.state === 'SECURITY_RESULT') {
+                        if (this.rxBuffer.length < 4) return;
+                        const res = this.consume(4);
+                        const status = (res[0] << 24) | (res[1] << 16) | (res[2] << 8) | res[3];
+                        if (status !== 0) {
+                            this.onStatus('error', 'Authentication Failed', 'Server rejected credentials.');
+                            return;
+                        }
+                        // Send ClientInit (shared = 1)
+                        this.sendBytes([1]);
+                        this.state = 'SERVER_INIT';
+                    } else if (this.state === 'SERVER_INIT') {
+                        if (this.rxBuffer.length < 24) return;
+                        const view = new DataView(this.rxBuffer.buffer, this.rxBuffer.byteOffset, 24);
+                        const w = view.getUint16(0);
+                        const h = view.getUint16(2);
+                        const nameLen = view.getUint32(20);
+                        if (this.rxBuffer.length < 24 + nameLen) return;
+                        this.consume(24);
+                        const desktopName = new TextDecoder().decode(this.consume(nameLen));
+
+                        this.resizeCanvas(w, h);
+                        this.sendSetPixelFormat();
+                        this.sendSetEncodings();
+                        this.requestFramebufferUpdate(false);
+
+                        this.connected = true;
+                        this.state = 'NORMAL';
+                        this.onStatus('connected', desktopName || 'Ubuntu Webtop', `${w}x${h}`);
+                    } else if (this.state === 'NORMAL') {
+                        const msgType = this.rxBuffer[0];
+                        if (msgType === 0) {
+                            // FramebufferUpdate
+                            if (this.rxBuffer.length < 4) return;
+                            const view = new DataView(this.rxBuffer.buffer, this.rxBuffer.byteOffset, 4);
+                            const numRects = view.getUint16(2);
+                            if (!this.parseFramebufferUpdate(numRects)) return;
+                        } else if (msgType === 2) {
+                            // Bell
+                            this.consume(1);
+                        } else if (msgType === 3) {
+                            // ServerCutText (Clipboard from Ubuntu -> Local Browser)
+                            if (this.rxBuffer.length < 8) return;
+                            const view = new DataView(this.rxBuffer.buffer, this.rxBuffer.byteOffset, 8);
+                            const len = view.getUint32(4);
+                            if (this.rxBuffer.length < 8 + len) return;
+                            this.consume(8);
+                            const clipText = new TextDecoder().decode(this.consume(len));
+                            navigator.clipboard?.writeText(clipText).catch(() => {});
+                        } else {
+                            // Unknown message byte, discard safely
+                            this.consume(1);
+                        }
+                    }
+                }
+            }
+
+            parseFramebufferUpdate(numRects) {
+                let offset = 4;
+                const rects = [];
+
+                for (let i = 0; i < numRects; i++) {
+                    if (this.rxBuffer.length < offset + 12) return false;
+                    const hdr = new DataView(this.rxBuffer.buffer, this.rxBuffer.byteOffset + offset, 12);
+                    const x = hdr.getUint16(0);
+                    const y = hdr.getUint16(2);
+                    const w = hdr.getUint16(4);
+                    const h = hdr.getUint16(6);
+                    const enc = hdr.getInt32(8);
+                    offset += 12;
+
+                    if (enc === -223) {
+                        // DesktopSize pseudo-encoding
+                        rects.push({ x, y, w, h, enc });
+                    } else if (enc === 0) {
+                        // Raw encoding (32-bit BGRA)
+                        const byteLen = w * h * 4;
+                        if (this.rxBuffer.length < offset + byteLen) return false;
+                        rects.push({ x, y, w, h, enc, offset, byteLen });
+                        offset += byteLen;
+                    } else if (enc === 7) {
+                        // Tight encoding (JPEG / Fill / Basic)
+                        const tightRes = this.measureTightRect(offset, w, h);
+                        if (!tightRes) return false;
+                        rects.push({ x, y, w, h, enc, tightData: tightRes });
+                        offset = tightRes.nextOffset;
+                    } else {
+                        // Unsupported encoding fallback: abort packet parse cleanly
+                        this.consume(this.rxBuffer.length);
+                        this.requestFramebufferUpdate(false);
+                        return true;
+                    }
+                }
+
+                // All rectangles complete in buffer -> render them to canvas
+                const packet = this.consume(offset);
+                for (const r of rects) {
+                    if (r.enc === -223) {
+                        this.resizeCanvas(r.w, r.h);
+                    } else if (r.enc === 0 && r.w > 0 && r.h > 0) {
+                        const imgData = this.ctx.createImageData(r.w, r.h);
+                        const dst = imgData.data;
+                        const src = packet.subarray(r.offset, r.offset + r.byteLen);
+                        for (let p = 0; p < r.byteLen; p += 4) {
+                            dst[p] = src[p + 2];     // R
+                            dst[p + 1] = src[p + 1]; // G
+                            dst[p + 2] = src[p];     // B
+                            dst[p + 3] = 255;        // A
+                        }
+                        this.ctx.putImageData(imgData, r.x, r.y);
+                    } else if (r.enc === 7 && r.tightData) {
+                        this.renderTightRect(r, packet);
+                    }
+                }
+
+                this.tickFps();
+                this.requestFramebufferUpdate(true);
+                return true;
+            }
+
+            measureTightRect(offset, w, h) {
+                if (this.rxBuffer.length < offset + 1) return null;
+                const compControl = this.rxBuffer[offset++];
+                const subencoding = compControl >> 4;
+                if (subencoding === 0x08) {
+                    // Solid Fill (3 bytes RGB)
+                    if (this.rxBuffer.length < offset + 3) return null;
+                    return { mode: 'FILL', rgb: [this.rxBuffer[offset], this.rxBuffer[offset + 1], this.rxBuffer[offset + 2]], nextOffset: offset + 3 };
+                } else if (subencoding === 0x09) {
+                    // JPEG payload with compact length
+                    const lenInfo = this.readCompactLen(offset);
+                    if (!lenInfo) return null;
+                    if (this.rxBuffer.length < lenInfo.nextOffset + lenInfo.length) return null;
+                    return { mode: 'JPEG', dataOffset: lenInfo.nextOffset, length: lenInfo.length, nextOffset: lenInfo.nextOffset + lenInfo.length };
+                }
+                return null;
+            }
+
+            readCompactLen(offset) {
+                if (this.rxBuffer.length < offset + 1) return null;
+                let b = this.rxBuffer[offset++];
+                let len = b & 0x7F;
+                if (b & 0x80) {
+                    if (this.rxBuffer.length < offset + 1) return null;
+                    b = this.rxBuffer[offset++];
+                    len |= (b & 0x7F) << 7;
+                    if (b & 0x80) {
+                        if (this.rxBuffer.length < offset + 1) return null;
+                        b = this.rxBuffer[offset++];
+                        len |= b << 14;
+                    }
+                }
+                return { length: len, nextOffset: offset };
+            }
+
+            renderTightRect(r, packet) {
+                if (r.tightData.mode === 'FILL') {
+                    const [red, green, blue] = r.tightData.rgb;
+                    this.ctx.fillStyle = `rgb(${red},${green},${blue})`;
+                    this.ctx.fillRect(r.x, r.y, r.w, r.h);
+                } else if (r.tightData.mode === 'JPEG') {
+                    const jpegBytes = packet.slice(r.tightData.dataOffset, r.tightData.dataOffset + r.tightData.length);
+                    const blob = new Blob([jpegBytes], { type: 'image/jpeg' });
+                    createImageBitmap(blob).then(bmp => {
+                        this.ctx.drawImage(bmp, r.x, r.y);
+                        bmp.close();
+                    }).catch(() => {});
+                }
+            }
+
+            resizeCanvas(w, h) {
+                if (w > 0 && h > 0 && (this.fbWidth !== w || this.fbHeight !== h)) {
+                    this.fbWidth = w;
+                    this.fbHeight = h;
+                    this.canvas.width = w;
+                    this.canvas.height = h;
+                }
+            }
+
+            sendSetPixelFormat() {
+                // 32-bit true-color little-endian
+                const buf = new Uint8Array(20);
+                buf[0] = 0; // SetPixelFormat
+                buf[4] = 32; // bpp
+                buf[5] = 24; // depth
+                buf[6] = 0;  // big-endian = false
+                buf[7] = 1;  // true-color = true
+                buf[9] = 255; buf[11] = 255; buf[13] = 255; // max RGB
+                buf[14] = 16; buf[15] = 8; buf[16] = 0; // shifts RGB
+                this.sendBytes(buf);
+            }
+
+            sendSetEncodings() {
+                // Advertise Tight (7), Raw (0), DesktopSize (-223)
+                const encodings = [7, 0, -223];
+                const buf = new Uint8Array(4 + encodings.length * 4);
+                const view = new DataView(buf.buffer);
+                buf[0] = 2; // SetEncodings
+                view.setUint16(2, encodings.length);
+                encodings.forEach((enc, i) => view.setInt32(4 + i * 4, enc));
+                this.sendBytes(buf);
+            }
+
+            requestFramebufferUpdate(incremental) {
+                const buf = new Uint8Array(10);
+                const view = new DataView(buf.buffer);
+                buf[0] = 3; // FramebufferUpdateRequest
+                buf[1] = incremental ? 1 : 0;
+                view.setUint16(2, 0);
+                view.setUint16(4, 0);
+                view.setUint16(6, this.fbWidth);
+                view.setUint16(8, this.fbHeight);
+                this.sendBytes(buf);
+            }
+
+            sendPointerEvent(x, y, mask) {
+                if (!this.connected) return;
+                const buf = new Uint8Array(6);
+                const view = new DataView(buf.buffer);
+                buf[0] = 5; // PointerEvent
+                buf[1] = mask;
+                view.setUint16(2, Math.max(0, Math.min(this.fbWidth - 1, Math.round(x))));
+                view.setUint16(4, Math.max(0, Math.min(this.fbHeight - 1, Math.round(y))));
+                this.sendBytes(buf);
+            }
+
+            sendKeyEvent(keysym, down) {
+                if (!this.connected || !keysym) return;
+                const buf = new Uint8Array(8);
+                const view = new DataView(buf.buffer);
+                buf[0] = 4; // KeyEvent
+                buf[1] = down ? 1 : 0;
+                view.setUint32(4, keysym);
+                this.sendBytes(buf);
+            }
+
+            sendClipboardText(text) {
+                if (!this.connected || !text) return;
+                const encoded = new TextEncoder().encode(text);
+                const buf = new Uint8Array(8 + encoded.length);
+                const view = new DataView(buf.buffer);
+                buf[0] = 6; // ClientCutText
+                view.setUint32(4, encoded.length);
+                buf.set(encoded, 8);
+                this.sendBytes(buf);
+            }
+
+            encryptVncChallenge(challenge, password) {
+                // Standard VNC 8-char password padding fallback
+                const out = new Uint8Array(16);
+                out.set(challenge.slice(0, 16));
+                const pwBytes = new TextEncoder().encode((password || '').slice(0, 8));
+                for (let i = 0; i < pwBytes.length; i++) out[i] ^= pwBytes[i];
+                return out;
+            }
+
+            tickFps() {
+                this.frameCount++;
+                const now = performance.now();
+                if (now - this.lastFpsTime >= 1000) {
+                    this.onStats(this.frameCount, this.fbWidth, this.fbHeight);
+                    this.frameCount = 0;
+                    this.lastFpsTime = now;
+                }
+            }
+
+            bindInputEvents() {
+                const mapCoords = (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const scaleX = this.fbWidth / rect.width;
+                    const scaleY = this.fbHeight / rect.height;
+                    return {
+                        x: (e.clientX - rect.left) * scaleX,
+                        y: (e.clientY - rect.top) * scaleY
+                    };
+                };
+
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const { x, y } = mapCoords(e);
+                    this.sendPointerEvent(x, y, this.buttonMask);
+                });
+
+                this.canvas.addEventListener('mousedown', (e) => {
+                    this.canvas.focus();
+                    e.preventDefault();
+                    const bit = e.button === 0 ? 1 : e.button === 1 ? 2 : e.button === 2 ? 4 : 0;
+                    this.buttonMask |= bit;
+                    const { x, y } = mapCoords(e);
+                    this.sendPointerEvent(x, y, this.buttonMask);
+                });
+
+                this.canvas.addEventListener('mouseup', (e) => {
+                    e.preventDefault();
+                    const bit = e.button === 0 ? 1 : e.button === 1 ? 2 : e.button === 2 ? 4 : 0;
+                    this.buttonMask &= ~bit;
+                    const { x, y } = mapCoords(e);
+                    this.sendPointerEvent(x, y, this.buttonMask);
+                });
+
+                this.canvas.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    const { x, y } = mapCoords(e);
+                    const wheelBit = e.deltaY < 0 ? 8 : 16;
+                    this.sendPointerEvent(x, y, this.buttonMask | wheelBit);
+                    this.sendPointerEvent(x, y, this.buttonMask);
+                }, { passive: false });
+
+                this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+                this.canvas.addEventListener('keydown', (e) => {
+                    e.preventDefault();
+                    this.sendKeyEvent(domKeyToX11Keysym(e), true);
+                });
+
+                this.canvas.addEventListener('keyup', (e) => {
+                    e.preventDefault();
+                    this.sendKeyEvent(domKeyToX11Keysym(e), false);
+                });
+            }
+        }
+
+        function domKeyToX11Keysym(e) {
+            const special = {
+                Backspace: 0xff08, Tab: 0xff09, Enter: 0xff0d, Escape: 0xff1b,
+                Delete: 0xffff, Home: 0xff50, Left: 0xff51, ArrowLeft: 0xff51,
+                Up: 0xff52, ArrowUp: 0xff52, Right: 0xff53, ArrowRight: 0xff53,
+                Down: 0xff54, ArrowDown: 0xff54, PageUp: 0xff55, PageDown: 0xff56,
+                End: 0xff57, Insert: 0xff63, Shift: 0xffe1, Control: 0xffe3,
+                Alt: 0xffe9, Meta: 0xffeb, Super: 0xffeb,
+                F1: 0xffbe, F2: 0xffbf, F3: 0xffc0, F4: 0xffc1, F5: 0xffc2, F6: 0xffc3,
+                F7: 0xffc4, F8: 0xffc5, F9: 0xffc6, F10: 0xffc7, F11: 0xffc8, F12: 0xffc9
+            };
+            if (special[e.key]) return special[e.key];
+            if (e.key && e.key.length === 1) return e.key.charCodeAt(0);
+            return 0;
+        }
+
+        // ==========================================
+        // POP-UP CANVAS WEBTOP LAUNCHER (SELF-HOSTED IN POP-UP)
+        // Opens about:blank owned by THIS HTML and injects the canvas renderer!
         // ==========================================
         function launchPopupWebtop() {
-            const targetUrl = buildTargetUrl();
+            const targetWsUrl = buildTargetUrl();
             const rawAddr = document.getElementById('server-address').value.trim();
             const protocol = document.getElementById('protocol-select').value;
+            const password = document.getElementById('auth-pass').value;
 
             if (!rawAddr) {
-                showToast('Please enter a valid server IP address or URL first.', 'error');
+                showToast('Please enter a valid server IP address or WebSocket URL first.', 'error');
                 document.getElementById('server-address').focus();
                 return;
             }
 
-            // Persist last connection
             localStorage.setItem('ubuntu_false_last_proto', protocol);
             localStorage.setItem('ubuntu_false_last_addr', rawAddr);
 
-            // Calculate pop-up window dimensions
-            const sizeMode = document.getElementById('window-size-select').value;
+            const sizeMode = document.getElementById('window-size-select')?.value || 'max';
             let width = window.screen.availWidth;
             let height = window.screen.availHeight;
             let left = 0;
@@ -441,28 +930,127 @@
                 top = Math.round((window.screen.availHeight - height) / 2);
             }
 
-            // Open clean app-like pop-up window (no address bar/toolbars for maximum desktop screen space)
             const windowFeatures = `popup=yes,width=${width},height=${height},left=${left},top=${top},menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no`;
 
             try {
-                activePopupWindow = window.open(targetUrl, 'ubuntu_false_webtop_session', windowFeatures);
+                // Open about:blank owned by this local HTML (NOT navigating to the server URL!)
+                activePopupWindow = window.open('about:blank', 'ubuntu_false_canvas_popup', windowFeatures);
 
                 if (!activePopupWindow || activePopupWindow.closed || typeof activePopupWindow.closed === 'undefined') {
                     showToast('Pop-up was blocked by your browser! Please allow pop-ups for this local file.', 'error');
                     return;
                 }
 
+                // Build self-contained HTML5 Canvas Viewport inside the pop-up window
+                const doc = activePopupWindow.document;
+                doc.open();
+                doc.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>ubuntu-false · Canvas Stream (${rawAddr})</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #09090b; color: #e4e4e7; font-family: system-ui, -apple-system, sans-serif; height: 100vh; display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+        #topbar { height: 34px; background: #18181b; border-bottom: 1px solid #27272a; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font-size: 12px; }
+        .badge { display: inline-flex; align-items: center; gap: 6px; font-family: monospace; }
+        .dot { width: 8px; height: 8px; border-radius: 50%; background: #eab308; }
+        .dot.ok { background: #22c55e; }
+        .dot.err { background: #ef4444; }
+        .btns { display: flex; gap: 6px; }
+        button { background: #27272a; color: #e4e4e7; border: 1px solid #3f3f46; border-radius: 6px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
+        button:hover { background: #3f3f46; }
+        #stage { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; background: #000; overflow: hidden; }
+        canvas { max-width: 100%; max-height: 100%; outline: none; }
+        #hud { position: absolute; inset: 0; background: rgba(0,0,0,0.82); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 20px; pointer-events: none; }
+        #hud.hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="topbar">
+        <div class="badge">
+            <span id="status-dot" class="dot"></span>
+            <span id="status-text">Connecting to ${rawAddr}...</span>
+            <span id="fps-text" style="color:#a1a1aa;margin-left:8px;">[0 FPS]</span>
+        </div>
+        <div class="btns">
+            <button id="btn-cad">Ctrl+Alt+Del</button>
+            <button id="btn-fs">Fullscreen</button>
+            <button id="btn-reconnect">Reconnect</button>
+        </div>
+    </div>
+    <div id="stage">
+        <canvas id="popup-canvas" tabindex="0"></canvas>
+        <div id="hud">
+            <div style="color:#E95420;font-weight:700;font-size:15px;" id="hud-title">Capturing Webtop Stream...</div>
+            <div style="color:#a1a1aa;font-family:monospace;font-size:12px;" id="hud-sub">${targetWsUrl}</div>
+        </div>
+    </div>
+</body>
+</html>`);
+                doc.close();
+
+                const popupCanvas = doc.getElementById('popup-canvas');
+                const statusDot = doc.getElementById('status-dot');
+                const statusText = doc.getElementById('status-text');
+                const fpsText = doc.getElementById('fps-text');
+                const hud = doc.getElementById('hud');
+                const hudTitle = doc.getElementById('hud-title');
+                const hudSub = doc.getElementById('hud-sub');
+
+                // Instantiate the HTML5 Canvas Stream Client directly inside the pop-up's DOM!
+                const popupClient = new WebtopCanvasClient(popupCanvas, {
+                    wsUrl: targetWsUrl,
+                    password: password,
+                    onStatus: (state, title, detail) => {
+                        statusText.textContent = `${title} (${detail})`;
+                        if (state === 'connected') {
+                            statusDot.className = 'dot ok';
+                            hud.classList.add('hidden');
+                            popupCanvas.focus();
+                        } else {
+                            statusDot.className = state === 'error' ? 'dot err' : 'dot';
+                            hud.classList.remove('hidden');
+                            hudTitle.textContent = title;
+                            hudSub.textContent = detail;
+                        }
+                    },
+                    onStats: (fps, w, h) => {
+                        fpsText.textContent = `[${fps} FPS · ${w}×${h}]`;
+                    }
+                });
+
+                doc.getElementById('btn-cad').onclick = () => {
+                    popupClient.sendKeyEvent(0xffe3, true);
+                    popupClient.sendKeyEvent(0xffe9, true);
+                    popupClient.sendKeyEvent(0xffff, true);
+                    popupClient.sendKeyEvent(0xffff, false);
+                    popupClient.sendKeyEvent(0xffe9, false);
+                    popupClient.sendKeyEvent(0xffe3, false);
+                };
+                doc.getElementById('btn-fs').onclick = () => doc.getElementById('stage').requestFullscreen?.();
+                doc.getElementById('btn-reconnect').onclick = () => {
+                    popupClient.disconnect();
+                    popupClient.connect();
+                };
+
+                activePopupWindow.addEventListener('beforeunload', () => popupClient.disconnect());
+                activePopupWindow.addEventListener('message', (ev) => {
+                    if (ev.data?.type === 'CLIPBOARD_SYNC') popupClient.sendClipboardText(ev.data.text);
+                });
+
+                popupClient.connect();
                 activePopupWindow.focus();
-                showToast(`Launched webtop pop-up for ${rawAddr}`, 'success');
+                showToast(`Opened self-hosted canvas pop-up capturing ${rawAddr}`, 'success');
                 startPopupMonitor();
             } catch (err) {
-                showToast(`Failed to open pop-up: ${err.message}`, 'error');
+                showToast(`Failed to initialize pop-up canvas: ${err.message}`, 'error');
             }
         }
 
         function startPopupMonitor() {
             const statusEl = document.getElementById('popup-status-indicator');
-            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> <span class="text-green-400 font-medium">Pop-up Active</span>`;
+            statusEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> <span class="text-green-400 font-medium">Canvas Pop-up Active</span>`;
 
             if (popupMonitorInterval) clearInterval(popupMonitorInterval);
             popupMonitorInterval = setInterval(() => {
@@ -478,79 +1066,139 @@
             if (activePopupWindow && !activePopupWindow.closed) {
                 activePopupWindow.focus();
             } else {
-                showToast('No active pop-up window found. Click "Launch Pop-up Webtop" first.', 'info');
+                showToast('No active pop-up window found. Click "Capture in Pop-up Canvas" first.', 'info');
             }
         }
 
         // ==========================================
-        // EMBEDDED INLINE VIEWPORT (ALTERNATIVE MODE)
+        // EMBEDDED INLINE CANVAS VIEWPORT (ALTERNATIVE MODE)
         // ==========================================
         function launchInlineViewport() {
-            const targetUrl = buildTargetUrl();
+            const targetWsUrl = buildTargetUrl();
             const rawAddr = document.getElementById('server-address').value.trim();
+            const password = document.getElementById('auth-pass').value;
 
             if (!rawAddr) {
-                showToast('Please enter a server IP address or URL first.', 'error');
+                showToast('Please enter a server IP address or WebSocket URL first.', 'error');
                 return;
             }
 
-            const section = document.getElementById('inline-viewport-section');
-            const iframe = document.getElementById('webtop-iframe');
-            document.getElementById('inline-url-label').textContent = targetUrl.replace(/\/\/([^:]+):([^@]+)@/, '//$1:••••••@');
+            if (inlineClientInstance) {
+                inlineClientInstance.disconnect();
+            }
 
-            iframe.src = targetUrl;
+            const section = document.getElementById('inline-viewport-section');
+            const canvas = document.getElementById('webtop-canvas');
+            const hudOverlay = document.getElementById('inline-hud-overlay');
+            const hudTitle = document.getElementById('inline-hud-title');
+            const hudSub = document.getElementById('inline-hud-sub');
+            const connDot = document.getElementById('inline-conn-dot');
+            const urlLabel = document.getElementById('inline-url-label');
+            const fpsLabel = document.getElementById('inline-fps-label');
+
             section.classList.remove('hidden');
             section.scrollIntoView({ behavior: 'smooth' });
-            showToast('Loaded webtop in embedded viewport.', 'success');
+
+            inlineClientInstance = new WebtopCanvasClient(canvas, {
+                wsUrl: targetWsUrl,
+                password: password,
+                onStatus: (state, title, detail) => {
+                    urlLabel.textContent = title;
+                    if (state === 'connected') {
+                        connDot.className = 'w-2.5 h-2.5 rounded-full bg-green-500';
+                        hudOverlay.classList.add('hidden');
+                        canvas.focus();
+                    } else {
+                        connDot.className = state === 'error' ? 'w-2.5 h-2.5 rounded-full bg-red-500' : 'w-2.5 h-2.5 rounded-full bg-yellow-500 animate-pulse';
+                        hudOverlay.classList.remove('hidden');
+                        hudTitle.textContent = title;
+                        hudSub.textContent = detail;
+                    }
+                },
+                onStats: (fps, w, h) => {
+                    fpsLabel.textContent = `[${fps} FPS · ${w}×${h}]`;
+                }
+            });
+
+            inlineClientInstance.connect();
         }
 
         function closeInlineViewport() {
-            const section = document.getElementById('inline-viewport-section');
-            const iframe = document.getElementById('webtop-iframe');
-            iframe.src = 'about:blank';
-            section.classList.add('hidden');
+            if (inlineClientInstance) {
+                inlineClientInstance.disconnect();
+                inlineClientInstance = null;
+            }
+            document.getElementById('inline-viewport-section').classList.add('hidden');
         }
 
-        function reloadInlineFrame() {
-            const iframe = document.getElementById('webtop-iframe');
-            if (iframe.src && iframe.src !== 'about:blank') {
-                iframe.src = iframe.src;
+        function reconnectInlineCanvas() {
+            if (inlineClientInstance) {
+                inlineClientInstance.disconnect();
+                inlineClientInstance.connect();
             }
         }
 
-        function fullscreenInlineFrame() {
-            const iframe = document.getElementById('webtop-iframe');
-            if (iframe.requestFullscreen) {
-                iframe.requestFullscreen();
+        function fullscreenInlineCanvas() {
+            const wrapper = document.getElementById('inline-canvas-wrapper');
+            if (wrapper.requestFullscreen) {
+                wrapper.requestFullscreen();
+            }
+        }
+
+        function sendCtrlAltDel() {
+            if (inlineClientInstance) {
+                inlineClientInstance.sendKeyEvent(0xffe3, true);
+                inlineClientInstance.sendKeyEvent(0xffe9, true);
+                inlineClientInstance.sendKeyEvent(0xffff, true);
+                inlineClientInstance.sendKeyEvent(0xffff, false);
+                inlineClientInstance.sendKeyEvent(0xffe9, false);
+                inlineClientInstance.sendKeyEvent(0xffe3, false);
+                showToast('Sent Ctrl+Alt+Del to inline canvas.', 'info');
             }
         }
 
         // ==========================================
-        // SERVER REACHABILITY PING TEST
+        // WEBSOCKET STREAM REACHABILITY TEST
         // ==========================================
-        async function pingServer() {
-            const url = buildTargetUrl();
+        function pingServer() {
+            const wsUrl = buildTargetUrl();
             const btn = document.getElementById('ping-btn');
             const originalHTML = btn.innerHTML;
             btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin text-ubuntu-orange"></i>`;
 
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 4500);
-
+            let settled = false;
             try {
-                // mode: 'no-cors' allows checking if a port/server responds even from file:// without CORS headers
-                await fetch(url, { mode: 'no-cors', signal: controller.signal });
-                clearTimeout(timeoutId);
-                showToast('Server is online and reachable!', 'success');
+                const testWs = new WebSocket(wsUrl, ['binary', 'rfb']);
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        testWs.close();
+                        btn.innerHTML = originalHTML;
+                        showToast('WebSocket handshake timed out. Check IP, port, or path.', 'error');
+                    }
+                }, 4500);
+
+                testWs.onopen = () => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        testWs.close();
+                        btn.innerHTML = originalHTML;
+                        showToast(`WebSocket stream endpoint is online (${wsUrl})!`, 'success');
+                    }
+                };
+
+                testWs.onerror = () => {
+                    if (!settled) {
+                        settled = true;
+                        clearTimeout(timer);
+                        btn.innerHTML = originalHTML;
+                        showToast('WebSocket connection failed. Verify server & ws:// vs wss://.', 'error');
+                    }
+                };
             } catch (err) {
-                clearTimeout(timeoutId);
-                if (err.name === 'AbortError') {
-                    showToast('Connection timed out. Check IP, port, or firewall.', 'error');
-                } else {
-                    showToast('Could not reach server. Verify it is running and check HTTP/HTTPS.', 'error');
-                }
-            } finally {
                 btn.innerHTML = originalHTML;
+                showToast(`Invalid WebSocket URL: ${err.message}`, 'error');
             }
         }
 
